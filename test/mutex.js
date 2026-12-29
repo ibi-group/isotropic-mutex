@@ -1,5 +1,6 @@
 import _chai from 'isotropic-dev-dependencies/lib/chai.js';
 import _Error from 'isotropic-error';
+import _events from 'node:events';
 import _later from 'isotropic-later';
 import _Mutex from '../lib/mutex.js';
 import _test from 'node:test';
@@ -3644,6 +3645,22 @@ _test.describe('mutex', () => {
         });
 
         exclusiveLock.unlock();
+    });
+
+    _test.it('should stop listening to abort signals upon disposal', () => {
+        const abortController = new AbortController();
+
+        {
+            using mutex = _Mutex();
+
+            mutex.cancelAll({
+                signal: abortController.signal
+            });
+
+            _chai.expect(_events.getEventListeners(abortController.signal, 'abort')).to.have.lengthOf(1);
+        }
+
+        _chai.expect(_events.getEventListeners(abortController.signal, 'abort')).to.have.lengthOf(0);
     });
 
     _test.it('should cancel all pending lock requests on the static mutex', async () => {
