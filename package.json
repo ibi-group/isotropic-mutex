@@ -12,8 +12,8 @@
         "isotropic-later": "~0.15.1"
     },
     "engines": {
-        "node": "^26.7.0",
-        "npm": "^11.19.0"
+        "node": "^26.15.1",
+        "npm": "^11.21.3"
     },
     "files": [
         "lib"
@@ -37,7 +37,7 @@
         "url": "git+https://github.com/ibi-group/isotropic-mutex.git"
     },
     "scripts": {
-        "lint": "eslint eslint.config.js lib test",
+        "lint": "eslint eslint.config.js lib package.json test",
         "posttest": "c8 -c ./node_modules/isotropic-dev-dependencies/config/c8.json check-coverage",
         "prepare": "node ./node_modules/isotropic-dev-dependencies/lib/install-git-hooks.js",
         "prepublishOnly": "npm test",
