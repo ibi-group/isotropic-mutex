@@ -1,5 +1,23 @@
 # isotropic-mutex Changelog
 
+## 0.5.2 - 2026-12-29
+
+### Fixed
+
+**Disposing a mutex removes its abort listeners.** The listeners stayed attached to every signal that was given to `cancelAll`, so a signal that outlived the mutex kept it in memory.
+
+**Long and calendar timeouts work.** A `timeout` over 24.8 days elapsed immediately, and a `Temporal.Duration` with weeks, months, or years threw a `RangeError`. The fix comes from `isotropic-timeout-cancel` `~0.1.2`.
+
+### Changed
+
+- Depends on `isotropic-cancel`, which keeps track of the abort listeners.
+- Fixed the license link and four links to other sections in the README.
+- Recommends `node ^26.15.1` / `npm ^11.21.3`.
+
+### Internal
+
+- The `lint` script includes `package.json`.
+
 ## 0.5.1 - 2026-08-23
 
 ### Changed
