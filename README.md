@@ -1,7 +1,7 @@
 # isotropic-mutex
 
 [![npm version](https://img.shields.io/npm/v/isotropic-mutex.svg)](https://www.npmjs.com/package/isotropic-mutex)
-[![License](https://img.shields.io/npm/l/isotropic-mutex.svg)](https://github.com/ibi-group/isotropic-mutex/blob/main/LICENSE)
+[![License](https://img.shields.io/npm/l/isotropic-mutex.svg)](https://github.com/ibi-group/isotropic-mutex/blob/main/LICENSE.md)
 ![](https://img.shields.io/badge/tests-passing-brightgreen.svg)
 ![](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)
 
@@ -156,7 +156,7 @@ Acquires an exclusive lock on a resource. Exclusive locks prevent any other lock
   - `mode` (String): Always "exclusive"
   - `unlock` (Function): Function to release the lock
   - `[Symbol.dispose]` (Function): Releases the lock; called automatically by a `using` declaration
-- The promise also has a `cancel` method (see [Promise.cancel](#promisecancelreasonsignal)) and a `mode` property.
+- The promise also has a `cancel` method (see [Promise.cancel](#promisecancel-reason-signal-)) and a `mode` property.
 
 ### Mutex.shared({ resource, signal, timeout })
 
@@ -174,7 +174,7 @@ Acquires a shared lock on a resource. Multiple shared locks can be held simultan
   - `mode` (String): Always "shared"
   - `unlock` (Function): Function to release the lock
   - `[Symbol.dispose]` (Function): Releases the lock; called automatically by a `using` declaration
-- The promise also has a `cancel` method (see [Promise.cancel](#promisecancelreasonsignal)) and a `mode` property.
+- The promise also has a `cancel` method (see [Promise.cancel](#promisecancel-reason-signal-)) and a `mode` property.
 
 ### Mutex.upgradable({ resource, signal, timeout })
 
@@ -192,9 +192,9 @@ Acquires an upgradable lock on a resource. Upgradable locks can coexist with sha
   - `mode` (String): Always "upgradable"
   - `tryUpgrade` (Function): Synchronously upgrades to an exclusive lock, or returns `null` (see [tryUpgrade](#tryupgrade))
   - `unlock` (Function): Function to release the lock
-  - `upgrade` (Function): Function to upgrade to an exclusive lock (see [upgrade](#upgrade-signal-timeout))
+  - `upgrade` (Function): Function to upgrade to an exclusive lock (see [upgrade](#upgrade-signal-timeout-))
   - `[Symbol.dispose]` (Function): Releases the lock; called automatically by a `using` declaration
-- The promise also has a `cancel` method (see [Promise.cancel](#promisecancelreasonsignal)) and a `mode` property.
+- The promise also has a `cancel` method (see [Promise.cancel](#promisecancel-reason-signal-)) and a `mode` property.
 
 ### upgrade({ signal, timeout })
 
@@ -365,7 +365,7 @@ This is what makes the `using` declaration work:
 
 Because releasing a lock is synchronous, `Symbol.dispose` (rather than `Symbol.asyncDispose`) is the correct interface. Note that the lock is acquired asynchronously but released synchronously, so the natural form is `using lock = await _Mutex.exclusive(...)` - `await` applies to the acquisition and `using` manages the disposal. An `await using` declaration also works (it falls back to `Symbol.dispose`), but the plain `using` declaration is preferred since there is no asynchronous cleanup to await.
 
-Mutex instances also implement `[Symbol.dispose]()`. Disposing a mutex is equivalent to calling `cancelAll` with a `DisposedError` reason: every pending lock request and pending upgrade rejects, while granted locks remain granted.
+Mutex instances also implement `[Symbol.dispose]()`. Disposing a mutex is equivalent to calling `cancelAll` with a `DisposedError` reason: every pending lock request and pending upgrade rejects, while granted locks remain granted. It also stops listening to every signal that was given to `cancelAll`.
 
 ```javascript
 {
